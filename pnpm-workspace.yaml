@@ -1,0 +1,12 @@
+# Only install versions published at least 2 days ago (minutes)
+minimumReleaseAge: 2880
+minimumReleaseAgeStrict: true
+
+# Dependencies permitted to run install scripts
+allowBuilds:
+  "@tailwindcss/oxide": true
+  sharp: true
+
+permissions:
+  "@auth0/nextjs-auth0":
+    skills: false

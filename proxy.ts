@@ -26,7 +26,7 @@ async function handleShortlink(request: NextRequest, authRes: NextResponse) {
 }
 
 // Main middleware function
-export async function middleware(request: NextRequest, event: NextFetchEvent) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   let authRes = await auth0.middleware(request);
 
   // Ensure own middleware does not handle the `/auth` routes, auto-mounted and handled by the Auth0 SDK
