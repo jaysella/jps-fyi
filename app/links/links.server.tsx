@@ -1,5 +1,3 @@
-"use server";
-
 import { Redis } from "@upstash/redis";
 import type { ShortlinkData } from "@/types";
 import { LinksTable } from "./links-table";

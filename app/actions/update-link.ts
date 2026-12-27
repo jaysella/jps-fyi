@@ -2,6 +2,8 @@
 
 import { Redis } from "@upstash/redis";
 import { revalidatePath } from "next/cache";
+import { auth0 } from "@/lib/auth0";
+import { isUsableSlug, RESERVED_SLUG_ERROR } from "@/lib/utils";
 
 const redis = Redis.fromEnv();
 
@@ -9,8 +11,16 @@ export async function updateShortlink(
 	oldKey: string,
 	args?: { newKey?: string; newDestinationUrl?: string; newTTL?: number },
 ) {
+	if (!(await auth0.getSession())) {
+		return { success: false, error: "Not signed in" };
+	}
+
 	try {
 		const key = args?.newKey?.trim().toLowerCase() || oldKey;
+
+		if (key !== oldKey && !isUsableSlug(key)) {
+			return { success: false, error: RESERVED_SLUG_ERROR };
+		}
 
 		// Rename outside the transaction so a taken slug stops the other edits
 		if (key !== oldKey && !(await redis.renamenx(oldKey, key))) {

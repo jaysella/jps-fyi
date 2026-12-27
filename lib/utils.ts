@@ -10,6 +10,16 @@ export function copyToClipboard(text?: string): Promise<void> {
 	throw new Error("No value to copy");
 }
 
+export const RESERVED_SLUG_ERROR = "That slug is reserved or not URL-safe";
+
+/** False for slugs that `proxy.ts` could never redirect. */
+export function isUsableSlug(slug: string) {
+	return (
+		new URL(`/${slug}`, "http://x").pathname === `/${slug}` &&
+		!/^(auth|links|api\/|_next\/|favicon\.ico)/.test(slug)
+	);
+}
+
 export function timeSince(date: Date | number) {
 	const seconds = Math.floor(
 		(Date.now() - (date instanceof Date ? date.getTime() : date)) / 1000,

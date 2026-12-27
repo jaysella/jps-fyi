@@ -2,10 +2,15 @@
 
 import { Redis } from "@upstash/redis";
 import { revalidatePath } from "next/cache";
+import { auth0 } from "@/lib/auth0";
 
 const redis = Redis.fromEnv();
 
 export async function deleteShortlink(key: string) {
+	if (!(await auth0.getSession())) {
+		return { success: false, error: "Not signed in" };
+	}
+
 	try {
 		const result = await redis.del(key);
 
