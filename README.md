@@ -2,10 +2,10 @@ This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next
 
 ## Getting Started
 
-This project uses pnpm, pinned in `package.json` and provided by [Corepack](https://github.com/nodejs/corepack). On Vercel, set `ENABLE_EXPERIMENTAL_COREPACK=1` so the pinned version is used.
+This project uses pnpm, pinned in the `packageManager` field of `package.json`. pnpm downloads and runs that version itself.
 
 ```bash
-corepack enable pnpm
+npm install -g pnpm
 pnpm install
 pnpm dev
 ```
