@@ -1,73 +1,73 @@
 import { Redis } from "@upstash/redis";
-import { NextFetchEvent, NextRequest, NextResponse } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
 import { auth0 } from "./lib/auth0";
 
 const redis = Redis.fromEnv();
 
 async function handleShortlink(request: NextRequest, authRes: NextResponse) {
-  try {
-    const slug = request.nextUrl.pathname.slice(1);
+	try {
+		const slug = request.nextUrl.pathname.slice(1);
 
-    // get destination URL data, if the slug is a valid shortlink
-    const result: string | null = await redis.hget(slug, "destinationUrl");
+		// get destination URL data, if the slug is a valid shortlink
+		const result: string | null = await redis.hget(slug, "destinationUrl");
 
-    if (!result) throw new Error("Key not found or destinationUrl not set");
+		if (!result) throw new Error("Key not found or destinationUrl not set");
 
-    // increment visit counter
-    await redis.hincrby(slug, "visits", 1);
+		// increment visit counter
+		await redis.hincrby(slug, "visits", 1);
 
-    return NextResponse.redirect(new URL(result), {
-      status: 302,
-    });
-  } catch (error) {
-    console.error("Error fetching shortlink:", error?.message);
-    return authRes;
-  }
+		return NextResponse.redirect(new URL(result), {
+			status: 302,
+		});
+	} catch (error) {
+		console.error("Error fetching shortlink:", error?.message);
+		return authRes;
+	}
 }
 
 // Main middleware function
-export async function proxy(request: NextRequest, event: NextFetchEvent) {
-  let authRes = await auth0.middleware(request);
+export async function proxy(request: NextRequest) {
+	const authRes = await auth0.middleware(request);
 
-  // Ensure own middleware does not handle the `/auth` routes, auto-mounted and handled by the Auth0 SDK
-  if (request.nextUrl.pathname.startsWith("/auth")) {
-    return authRes;
-  }
+	// Ensure own middleware does not handle the `/auth` routes, auto-mounted and handled by the Auth0 SDK
+	if (request.nextUrl.pathname.startsWith("/auth")) {
+		return authRes;
+	}
 
-  // Allow access to public routes without requiring a session
-  if (request.nextUrl.pathname === "/") {
-    return authRes;
-  }
+	// Allow access to public routes without requiring a session
+	if (request.nextUrl.pathname === "/") {
+		return authRes;
+	}
 
-  const { origin } = new URL(request.url);
-  const { pathname } = request.nextUrl;
+	const { origin } = new URL(request.url);
+	const { pathname } = request.nextUrl;
 
-  // Handle protected routes
-  if (pathname.startsWith("/links")) {
-    const session = await auth0.getSession(request);
+	// Handle protected routes
+	if (pathname.startsWith("/links")) {
+		const session = await auth0.getSession(request);
 
-    // If the user does not have a session, redirect to login
-    if (!session) {
-      return NextResponse.redirect(`${origin}/auth/login`);
-    }
+		// If the user does not have a session, redirect to login
+		if (!session) {
+			return NextResponse.redirect(`${origin}/auth/login`);
+		}
 
-    // If a valid session exists, continue with the response from Auth0 middleware
-    return authRes;
-  }
+		// If a valid session exists, continue with the response from Auth0 middleware
+		return authRes;
+	}
 
-  // Skip shortlink handling for system paths
-  if (pathname.startsWith("/api/")) {
-    return authRes;
-  }
+	// Skip shortlink handling for system paths
+	if (pathname.startsWith("/api/")) {
+		return authRes;
+	}
 
-  // Handle shortlink redirects for all other paths
-  return handleShortlink(request, authRes);
+	// Handle shortlink redirects for all other paths
+	return handleShortlink(request, authRes);
 }
 
 // Configure paths that trigger the middleware
 export const config = {
-  matcher: [
-    // Match paths except static files
-    "/((?!_next/static|_next/image|favicon.ico).*)",
-  ],
+	matcher: [
+		// Match paths except static files
+		"/((?!_next/static|_next/image|favicon.ico).*)",
+	],
 };

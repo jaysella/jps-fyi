@@ -1,8 +1,8 @@
 "use server";
 
-import { ShortlinkData } from "@/types";
 import { Redis } from "@upstash/redis";
 import { revalidatePath } from "next/cache";
+import type { ShortlinkData } from "@/types";
 
 const redis = Redis.fromEnv();
 
@@ -16,48 +16,48 @@ const redis = Redis.fromEnv();
  *          a success flag and the newly created shortlink data.
  */
 export async function createLink(
-  destinationUrl: string,
-  customSlug?: string,
-  ttl: number = 60 * 60 // one hour
+	destinationUrl: string,
+	customSlug?: string,
+	ttl: number = 60 * 60, // one hour
 ) {
-  try {
-    const slug = customSlug || Math.random().toString(36).substring(2, 8);
+	try {
+		const slug = customSlug || Math.random().toString(36).substring(2, 8);
 
-    const exists = await redis.exists(slug);
-    if (!exists) {
-      const p = redis.multi();
-      p.hset(slug.trim().toLowerCase(), {
-        destinationUrl: destinationUrl.trim(),
-        createdAt: new Date().toISOString(),
-        visits: 0,
-      });
+		const exists = await redis.exists(slug);
+		if (!exists) {
+			const p = redis.multi();
+			p.hset(slug.trim().toLowerCase(), {
+				destinationUrl: destinationUrl.trim(),
+				createdAt: new Date().toISOString(),
+				visits: 0,
+			});
 
-      if (ttl !== -1) {
-        p.expire(slug, ttl);
-      }
+			if (ttl !== -1) {
+				p.expire(slug, ttl);
+			}
 
-      await p.exec();
+			await p.exec();
 
-      const newShortlink: ShortlinkData = {
-        key: slug,
-        destinationUrl,
-        url: `${process.env.NEXT_PUBLIC_BASE_URL}/${slug}`,
-        createdAt: Date().toString(),
-        ttl: ttl,
-      };
+			const newShortlink: ShortlinkData = {
+				key: slug,
+				destinationUrl,
+				url: `${process.env.NEXT_PUBLIC_BASE_URL}/${slug}`,
+				createdAt: Date().toString(),
+				ttl: ttl,
+			};
 
-      revalidatePath("/links");
+			revalidatePath("/links");
 
-      return { success: true, data: newShortlink };
-    }
+			return { success: true, data: newShortlink };
+		}
 
-    console.error("Error creating link: key already exists");
-    return {
-      success: false,
-      error: "Failed to create link (key already exists)",
-    };
-  } catch (error) {
-    console.error("Error creating link:", error);
-    return { success: false, error: "Failed to create link" };
-  }
+		console.error("Error creating link: key already exists");
+		return {
+			success: false,
+			error: "Failed to create link (key already exists)",
+		};
+	} catch (error) {
+		console.error("Error creating link:", error);
+		return { success: false, error: "Failed to create link" };
+	}
 }
