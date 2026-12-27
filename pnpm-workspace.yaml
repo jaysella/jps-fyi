@@ -10,3 +10,6 @@ allowBuilds:
 permissions:
   "@auth0/nextjs-auth0":
     skills: false
+
+# Fail the install on an unsupported Node version
+engineStrict: true
