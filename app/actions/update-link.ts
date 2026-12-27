@@ -10,18 +10,14 @@ export async function updateShortlink(
 	args?: { newKey?: string; newDestinationUrl?: string; newTTL?: number },
 ) {
 	try {
-		const key = args?.newKey ?? oldKey;
+		const key = args?.newKey?.trim().toLowerCase() || oldKey;
+
+		// Rename outside the transaction so a taken slug stops the other edits
+		if (key !== oldKey && !(await redis.renamenx(oldKey, key))) {
+			throw new Error(`Rename failed: "${key}" already exists`);
+		}
 
 		const p = redis.multi();
-
-		if (args?.newKey && oldKey !== args?.newKey) {
-			const renamed = p.renamenx(oldKey, args?.newKey.trim().toLowerCase());
-			if (!renamed) {
-				throw new Error(
-					`Rename failed: either "${oldKey}" does not exist or "${args?.newKey}" already exists`,
-				);
-			}
-		}
 
 		if (args?.newDestinationUrl) {
 			p.hset(key, {
@@ -37,8 +33,10 @@ export async function updateShortlink(
 			}
 		}
 
-		// Execute transaction with all edits
-		await p.exec();
+		// Execute transaction with all edits (Upstash rejects an empty one)
+		if (p.length() > 0) {
+			await p.exec();
+		}
 
 		revalidatePath("/links");
 		return { success: true };

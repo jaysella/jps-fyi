@@ -28,7 +28,15 @@ export function NewLinkForm() {
 			setIsSubmitting(true);
 
 			try {
-				toast.promise(createLink(newUrl, newSlug, parseInt(newTTL, 10)), {
+				const request = createLink(newUrl, newSlug, parseInt(newTTL, 10)).then(
+					(result) => {
+						// the action reports failures in its result instead of throwing
+						if (!result.success) throw new Error(result.error);
+						return result;
+					},
+				);
+
+				toast.promise(request, {
 					loading: "Creating link...",
 					success: async (data) => {
 						setNewUrl("");

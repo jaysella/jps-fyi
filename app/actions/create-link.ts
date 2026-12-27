@@ -21,12 +21,14 @@ export async function createLink(
 	ttl: number = 60 * 60, // one hour
 ) {
 	try {
-		const slug = customSlug || Math.random().toString(36).substring(2, 8);
+		const slug =
+			customSlug?.trim().toLowerCase() ||
+			Math.random().toString(36).substring(2, 8);
 
 		const exists = await redis.exists(slug);
 		if (!exists) {
 			const p = redis.multi();
-			p.hset(slug.trim().toLowerCase(), {
+			p.hset(slug, {
 				destinationUrl: destinationUrl.trim(),
 				createdAt: new Date().toISOString(),
 				visits: 0,
