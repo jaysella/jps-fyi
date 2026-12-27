@@ -1,6 +1,4 @@
 {
-  "cSpell.words": [
-    "shortlink",
-    "shortlinks"
-  ]
+	"editor.defaultFormatter": "biomejs.biome",
+	"cSpell.words": ["shortlink", "shortlinks"]
 }
