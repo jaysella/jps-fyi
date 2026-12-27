@@ -2,6 +2,8 @@
 
 import { Redis } from "@upstash/redis";
 import { revalidatePath } from "next/cache";
+import { auth0 } from "@/lib/auth0";
+import { isUsableSlug, RESERVED_SLUG_ERROR } from "@/lib/utils";
 import type { ShortlinkData } from "@/types";
 
 const redis = Redis.fromEnv();
@@ -20,10 +22,18 @@ export async function createLink(
 	customSlug?: string,
 	ttl: number = 60 * 60, // one hour
 ) {
+	if (!(await auth0.getSession())) {
+		return { success: false, error: "Not signed in" };
+	}
+
 	try {
 		const slug =
 			customSlug?.trim().toLowerCase() ||
 			Math.random().toString(36).substring(2, 8);
+
+		if (!isUsableSlug(slug)) {
+			return { success: false, error: RESERVED_SLUG_ERROR };
+		}
 
 		const exists = await redis.exists(slug);
 		if (!exists) {

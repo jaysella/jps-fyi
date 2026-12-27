@@ -41,14 +41,14 @@ export function NewLinkForm() {
 					success: async (data) => {
 						setNewUrl("");
 						setNewSlug("");
-						return await copyToClipboard(data.data?.key)
+						return await copyToClipboard(data.data?.url)
 							.then(
 								() =>
 									`/${data.data?.key} shortlink created successfully and copied to clipboard`,
 							)
 							.catch(() => `/${data.data?.key} shortlink created successfully`);
 					},
-					error: "Failed to create link",
+					error: (error: Error) => error.message,
 				});
 			} catch (_error) {
 				toast.error("An error occurred");
@@ -92,9 +92,7 @@ export function NewLinkForm() {
 							<SelectItem value={String(60 * 60)}>1 hour</SelectItem>
 							<SelectItem value={String(60 * 60 * 24)}>1 day</SelectItem>
 							<SelectItem value={String(60 * 60 * 24 * 7)}>1 week</SelectItem>
-							<SelectItem value={String(60 * 60 * 24 * 7 * 31)}>
-								1 month
-							</SelectItem>
+							<SelectItem value={String(60 * 60 * 24 * 31)}>1 month</SelectItem>
 						</SelectContent>
 					</Select>
 				</div>

@@ -59,7 +59,7 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 				setShortlinkEdits(null);
 				toast.success("Link updated successfully");
 			} else {
-				toast.error("Failed to update link");
+				toast.error(result.error);
 			}
 		}
 	};
@@ -116,10 +116,11 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 											<Input
 												value={shortlinkEdits?.newKey ?? shortlinkEdits?.key}
 												onChange={(e) =>
-													setShortlinkEdits({
+													setShortlinkEdits((edits) => ({
+														...edits,
 														key: shortlink.key,
 														newKey: e.target.value,
-													})
+													}))
 												}
 												className="w-24"
 											/>
@@ -136,10 +137,11 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 												shortlink.destinationUrl
 											}
 											onChange={(e) =>
-												setShortlinkEdits({
+												setShortlinkEdits((edits) => ({
+													...edits,
 													key: shortlink.key,
 													newDestinationUrl: e.target.value,
-												})
+												}))
 											}
 										/>
 									) : (
@@ -150,10 +152,11 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 									{editingKey === shortlink.key ? (
 										<Select
 											onValueChange={(e) =>
-												setShortlinkEdits({
+												setShortlinkEdits((edits) => ({
+													...edits,
 													key: shortlink.key,
 													newTTL: e,
-												})
+												}))
 											}
 											defaultValue={String(shortlink.ttl)}
 										>
@@ -174,7 +177,7 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 												<SelectItem value={String(60 * 60 * 24 * 7)}>
 													1 week
 												</SelectItem>
-												<SelectItem value={String(60 * 60 * 24 * 7 * 31)}>
+												<SelectItem value={String(60 * 60 * 24 * 31)}>
 													1 month
 												</SelectItem>
 											</SelectContent>
@@ -194,14 +197,15 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 										{editingKey === shortlink.key ? (
 											<>
 												<Button
+													type="submit"
 													variant="outline"
 													size="icon"
-													onClick={handleSaveEdit}
 													disabled={deletingKeys.includes(shortlink.key)}
 												>
 													<Save className="h-4 w-4" />
 												</Button>
 												<Button
+													type="button"
 													variant="outline"
 													size="icon"
 													onClick={handleCancelEdit}
@@ -213,6 +217,7 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 										) : (
 											<>
 												<Button
+													type="button"
 													variant="outline"
 													size="icon"
 													onClick={() => window.open(shortlink.url, "_blank")}
@@ -221,6 +226,7 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 													<ExternalLink className="h-4 w-4" />
 												</Button>
 												<Button
+													type="button"
 													variant="outline"
 													size="icon"
 													onClick={() =>
@@ -233,6 +239,7 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 													<Copy className="h-4 w-4" />
 												</Button>
 												<Button
+													type="button"
 													variant="outline"
 													size="icon"
 													onClick={() => handleEditUrl(shortlink)}
@@ -241,6 +248,7 @@ export function LinksTable({ links: shortlinks }: { links: ShortlinkData[] }) {
 													<Edit className="h-4 w-4" />
 												</Button>
 												<Button
+													type="button"
 													variant="outline"
 													size="icon"
 													onClick={() => handleDelete(shortlink.key)}
