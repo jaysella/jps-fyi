@@ -1,8 +1,8 @@
-'use server'
+"use server";
 
-import { revalidatePath } from "next/cache"
+import { revalidatePath } from "next/cache";
 
 export async function refreshLinks() {
-  revalidatePath('/links')
-  return { success: true }
+	revalidatePath("/links");
+	return { success: true };
 }
